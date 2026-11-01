@@ -53,7 +53,7 @@ input:focus,select:focus,textarea:focus{border-color:#91a7d5;box-shadow:0 0 0 4p
 .result-secondary .k{font-size:11px;color:#b9c0ca}.result-secondary .v{font-size:22px;font-weight:800;margin-top:4px}
 .result-body{padding:16px 19px 19px}.result-row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #eef0f3;font-size:12px}
 .result-row:last-child{border:0}.result-row span:first-child{color:#777e88;max-width:62%}.result-row strong{text-align:right}
-.margin-box{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;background:#f6f8fb;border-radius:13px;padding:12px;margin-top:12px}
+.margin-box{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;background:#f6f8fb;border-radius:13px;padding:12px;margin-top:12px}
 .margin-box .k{font-size:10px;color:#8c939e}.margin-box .v{font-size:15px;font-weight:800;margin-top:3px}
 .actions-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .edit-banner{display:none;background:#fff1f1;border:1px solid #ef9a9a;border-radius:13px;padding:10px 12px;color:#a61b1b;font-size:12px;font-weight:700;align-items:center;justify-content:space-between;gap:10px}.edit-banner.show{display:flex}.edit-banner.stale{background:#fff7ed;border-color:#fdba74;color:#9a3412}
@@ -433,7 +433,6 @@ tbody tr:hover{background:#fafbfc}.name{font-weight:750}.sub{font-size:10px;colo
 .tether-sub{color:#6b5ab5!important;font-weight:750}
 @media(max-width:720px){
   .margin-box{grid-template-columns:1fr 1fr}
-  .margin-box>div:last-child{grid-column:1/-1}
   .status-multi{width:100%;min-width:0}
   .status-multi-menu{width:100%;max-width:none}
 }
@@ -474,7 +473,7 @@ tbody tr:hover{background:#fafbfc}.name{font-weight:750}.sub{font-size:10px;colo
 <div class="page" id="appPage">
   <div class="header">
     <div>
-      <div class="eyebrow"><span class="dot"></span>Автокалькулятор <span class="build-tag">v0.21</span></div>
+      <div class="eyebrow"><span class="dot"></span>Автокалькулятор <span class="build-tag">v0.22</span></div>
       <h1>Автокалькулятор <span class="brand-by">by forangge</span></h1>
       <p class="subtitle">Бишкек, Харгос, Китай, Китай через Бишкек и Корея в одном интерфейсе.</p>
     </div>
@@ -537,15 +536,16 @@ tbody tr:hover{background:#fafbfc}.name{font-weight:750}.sub{font-size:10px;colo
 
       <aside class="card result-card">
         <div class="result-top">
-          <div class="result-label">Итого с маржой</div>
+          <div class="result-label">Итого с откатом</div>
           <div class="result-total" id="grandTotal">0 <small>₽</small></div>
-          <div class="result-secondary"><div class="k">Для клиента без маржи</div><div class="v" id="clientTotal">0 ₽</div></div>
+          <div class="result-secondary"><div class="k">Итого с чистой маржой</div><div class="v" id="cleanTotal">0 ₽</div></div>
         </div>
         <div class="result-body">
           <div id="breakdown"></div>
           <div class="margin-box">
-            <div class="margin-primary"><div class="k">Маржа</div><div class="v" id="marginRub">0 ₽</div></div>
-            <div><div class="k">Маржа в долларах</div><div class="v" id="marginUsd">$0</div></div>
+            <div class="margin-primary"><div class="k">Чистая маржа</div><div class="v" id="marginRub">0 ₽</div></div>
+            <div><div class="k">Откат</div><div class="v" id="kickbackRub">0 ₽</div></div>
+            <div><div class="k">Чистая маржа в долларах</div><div class="v" id="marginUsd">$0</div></div>
             <div><div class="k">Tether</div><div class="v" id="marginTether">—</div></div>
           </div>
           <div class="actions-grid">
@@ -604,7 +604,7 @@ tbody tr:hover{background:#fafbfc}.name{font-weight:750}.sub{font-size:10px;colo
     </div>
     <section class="card table-card">
       <div class="table-scroll desktop-table"><table>
-        <thead><tr><th>Дата</th><th>Автомобиль / клиент</th><th>Направление</th><th>Учёт</th><th>Статус</th><th>Для клиента</th><th>Маржа</th><th>Действия</th></tr></thead>
+        <thead><tr><th>Дата</th><th>Автомобиль / клиент</th><th>Направление</th><th>Учёт</th><th>Статус</th><th>Для клиента</th><th>Чистая маржа</th><th>Действия</th></tr></thead>
         <tbody id="historyBody"></tbody>
       </table><div class="empty" id="historyEmpty">В истории пока нет подходящих просчётов.</div></div>
       <div class="mobile-summary" id="historyMobile"></div>
@@ -634,11 +634,11 @@ tbody tr:hover{background:#fafbfc}.name{font-weight:750}.sub{font-size:10px;colo
     <div class="summary-stats">
       <div class="stat"><div class="stat-k">Расчётов</div><div class="stat-v" id="sumCount">0</div></div>
       <div class="stat"><div class="stat-k">Для клиентов</div><div class="stat-v" id="sumClient">0 ₽</div></div>
-      <div class="stat"><div class="stat-k">С маржой</div><div class="stat-v" id="sumTotal">0 ₽</div></div>
+      <div class="stat"><div class="stat-k">Итого с откатом</div><div class="stat-v" id="sumTotal">0 ₽</div></div>
     </div>
     <section class="card table-card">
       <div class="table-scroll desktop-table"><table>
-        <thead><tr><th>Дата учёта</th><th>Автомобиль</th><th>Направление</th><th>Статус</th><th>Для клиента</th><th>С маржой</th><th>Маржа</th><th>Действия</th></tr></thead>
+        <thead><tr><th>Дата учёта</th><th>Автомобиль</th><th>Направление</th><th>Статус</th><th>Без маржи</th><th>С откатом</th><th>С чистой маржой</th><th>Чистая маржа</th><th>Действия</th></tr></thead>
         <tbody id="summaryBody"></tbody>
       </table><div class="empty" id="summaryEmpty">Нет записей по выбранным фильтрам.</div></div>
       <div class="mobile-summary" id="summaryMobile"></div>
@@ -672,11 +672,11 @@ tbody tr:hover{background:#fafbfc}.name{font-weight:750}.sub{font-size:10px;colo
 
       <div class="analytics-grid">
         <div class="analytics-card"><div class="k" id="anCountLabel">Машин</div><div class="v" id="anCount">0</div><div class="note" id="anPeriodText">За всё время</div></div>
-        <div class="analytics-card"><div class="k">Маржа в рублях</div><div class="v" id="anMarginRub">0 ₽</div><div class="note">Сумма маржи по выбранным машинам</div></div>
-        <div class="analytics-card"><div class="k">Маржа в долларах</div><div class="v" id="anMarginUsd">$0</div><div class="note" id="anUsdNote">По доступным курсам</div></div>
+        <div class="analytics-card"><div class="k">Чистая маржа в рублях</div><div class="v" id="anMarginRub">0 ₽</div><div class="note">Маржа компании после вычета откатов</div></div>
+        <div class="analytics-card"><div class="k">Чистая маржа в долларах</div><div class="v" id="anMarginUsd">$0</div><div class="note" id="anUsdNote">После вычета откатов</div></div>
         <div class="analytics-card"><div class="k">Tether</div><div class="v" id="anMarginTether">—</div><div class="note" id="anTetherNote">По расчётам, где Tether указан</div></div>
-        <div class="analytics-card"><div class="k">Средняя маржа ₽</div><div class="v" id="anAvgMarginRub">0 ₽</div><div class="note">Среднее по выбранным машинам</div></div>
-        <div class="analytics-card"><div class="k">Средняя маржа $</div><div class="v" id="anAvgMarginUsd">—</div><div class="note" id="anAvgUsdNote">По расчётам с доступным курсом</div></div>
+        <div class="analytics-card"><div class="k">Средняя чистая маржа ₽</div><div class="v" id="anAvgMarginRub">0 ₽</div><div class="note">После вычета откатов</div></div>
+        <div class="analytics-card"><div class="k">Средняя чистая маржа $</div><div class="v" id="anAvgMarginUsd">—</div><div class="note" id="anAvgUsdNote">По расчётам с доступным курсом</div></div>
         <div class="analytics-card"><div class="k">Средний Tether</div><div class="v" id="anAvgMarginTether">—</div><div class="note" id="anAvgTetherNote">По расчётам, где Tether указан</div></div>
       </div>
       <div class="detail-toggle"><button class="btn primary" id="detailsToggle">Показать машины</button></div>
@@ -684,7 +684,7 @@ tbody tr:hover{background:#fafbfc}.name{font-weight:750}.sub{font-size:10px;colo
 
     <section class="card table-card" id="detailsCard" style="display:none;margin-top:14px">
       <div class="table-scroll"><table>
-        <thead><tr><th>Дата</th><th>Автомобиль</th><th>Направление</th><th>Статус</th><th>Для клиента</th><th>Маржа ₽</th><th>Маржа $</th><th>Tether</th><th></th></tr></thead>
+        <thead><tr><th>Дата</th><th>Автомобиль</th><th>Направление</th><th>Статус</th><th>Для клиента</th><th>Полная маржа ₽</th><th>Откат ₽</th><th>Чистая маржа ₽</th><th>Чистая маржа $</th><th>Tether</th><th></th></tr></thead>
         <tbody id="detailsBody"></tbody>
       </table><div class="empty" id="detailsEmpty">За этот период машин нет.</div></div>
     </section>
@@ -738,10 +738,10 @@ const CONFIG={
     {title:"Расходы, сборы и маржа",note:"Суммы в рублях",fields:[
       {id:"prepRub",label:"Подготовка / брокер / эвакуаторы / доп. расходы",suffix:"₽"},
       {id:"utilRub",label:"Утильсбор",suffix:"₽"},
-      {id:"companyRub",label:"Комиссия компании",suffix:"₽"},{id:"tetherMargin",label:"Tether",suffix:"USDT",hint:"Необязательно. Заполняйте только если часть маржи получили в Tether."},
+      {id:"companyRub",label:"Комиссия компании",suffix:"₽"},{id:"kickbackRub",label:"Откат",suffix:"₽",hint:"Необязательно. Часть маржи, которую отдаём партнёру. Для старых расчётов поле остаётся пустым."},{id:"tetherMargin",label:"Tether",suffix:"USDT",hint:"Необязательно. Заполняйте только если часть маржи получили в Tether."},
     ]}
   ],
-  calc:i=>{const S=num(i.usdRate)*(1+num(i.transferFee)/100),B=num(i.carUsd)*S,E=num(i.logisticsUsd)*S,G=num(i.bishkekUsd)*S,J=num(i.prepRub),K=(B+E+G+J)*(1+num(i.tezerFee)/100),N=K+num(i.utilRub),O=N+num(i.companyRub),m=num(i.companyRub);return{client:N,total:O,marginRub:m,marginUsd:S?m/S:null,marginTether:num(i.tetherMargin)>0?num(i.tetherMargin):null,breakdown:[["Курс с комиссией",S?nf2.format(S)+" ₽/$":"0 ₽/$"],["Автомобиль",rub(B)],["Логистика",rub(E)],["Расходы в Бишкеке",rub(G)],["Расходы с учётом обмена",rub(K)],["Утильсбор",rub(i.utilRub)],["Без утиля",S?usd((N-num(i.utilRub))/S):"—"],["С маржой без утиля",S?usd((O-num(i.utilRub))/S):"—"]]}}
+  calc:i=>{const S=num(i.usdRate)*(1+num(i.transferFee)/100),B=num(i.carUsd)*S,E=num(i.logisticsUsd)*S,G=num(i.bishkekUsd)*S,J=num(i.prepRub),K=(B+E+G+J)*(1+num(i.tezerFee)/100),N=K+num(i.utilRub),gross=num(i.companyRub),kickback=num(i.kickbackRub),m=gross-kickback,O=N+gross,cleanTotal=N+m;return{client:N,total:O,cleanTotal,grossMarginRub:gross,kickbackRub:kickback,marginRub:m,marginUsd:S?m/S:null,marginTether:num(i.tetherMargin)>0?num(i.tetherMargin):null,breakdown:[["Курс с комиссией",S?nf2.format(S)+" ₽/$":"0 ₽/$"],["Автомобиль",rub(B)],["Логистика",rub(E)],["Расходы в Бишкеке",rub(G)],["Расходы с учётом обмена",rub(K)],["Утильсбор",rub(i.utilRub)],["Без утиля",S?usd((N-num(i.utilRub))/S):"—"],["С маржой без утиля",S?usd((O-num(i.utilRub))/S):"—"]]}}
 },
 "Харгос":{
   groups:[
@@ -751,10 +751,10 @@ const CONFIG={
     ]},
     {title:"Таможня и расходы",note:"Суммы в рублях",fields:[
       {id:"customsPurchaseRub",label:"Таможня по курсу евро на день покупки",suffix:"₽"},{id:"customsArrivalRub",label:"Таможня по текущему курсу евро при прибытии",suffix:"₽"},
-      {id:"rfExpensesRub",label:"Расходы РФ: погрузка / разгрузка и т.п.",suffix:"₽"},{id:"brokerRub",label:"Брокер / ПТС / СБГТС",suffix:"₽"},{id:"marginRub",label:"Маржа",suffix:"₽"},{id:"tetherMargin",label:"Tether",suffix:"USDT",hint:"Необязательно. Заполняйте только если часть маржи получили в Tether."},
+      {id:"rfExpensesRub",label:"Расходы РФ: погрузка / разгрузка и т.п.",suffix:"₽"},{id:"brokerRub",label:"Брокер / ПТС / СБГТС",suffix:"₽"},{id:"marginRub",label:"Маржа",suffix:"₽"},{id:"kickbackRub",label:"Откат",suffix:"₽",hint:"Необязательно. Часть маржи, которую отдаём партнёру. Для старых расчётов поле остаётся пустым."},{id:"tetherMargin",label:"Tether",suffix:"USDT",hint:"Необязательно. Заполняйте только если часть маржи получили в Tether."},
     ]}
   ],
-  calc:i=>{const P=num(i.usdRate)*(1+num(i.transferFee)/100),C=num(i.priceUsd)*P,F=num(i.logisticsUsd)*P,G=num(i.priceUsd)+num(i.logisticsUsd),H=G*P,M=H+num(i.customsPurchaseRub)+num(i.rfExpensesRub)+num(i.customsArrivalRub)+num(i.brokerRub),N=M+num(i.marginRub),m=num(i.marginRub);return{client:M,total:N,marginRub:m,marginUsd:P?m/P:null,marginTether:num(i.tetherMargin)>0?num(i.tetherMargin):null,breakdown:[["Курс с комиссией",P?nf2.format(P)+" ₽/$":"0 ₽/$"],["Авто в рублях",rub(C)],["Логистика в рублях",rub(F)],["Авто + доставка",usd(G)],["Авто + доставка в рублях",rub(H)],["Таможня при покупке",rub(i.customsPurchaseRub)],["Таможня при прибытии",rub(i.customsArrivalRub)],["Брокер / ПТС / СБГТС",rub(i.brokerRub)]]}}
+  calc:i=>{const P=num(i.usdRate)*(1+num(i.transferFee)/100),C=num(i.priceUsd)*P,F=num(i.logisticsUsd)*P,G=num(i.priceUsd)+num(i.logisticsUsd),H=G*P,M=H+num(i.customsPurchaseRub)+num(i.rfExpensesRub)+num(i.customsArrivalRub)+num(i.brokerRub),gross=num(i.marginRub),kickback=num(i.kickbackRub),m=gross-kickback,N=M+gross,cleanTotal=M+m;return{client:M,total:N,cleanTotal,grossMarginRub:gross,kickbackRub:kickback,marginRub:m,marginUsd:P?m/P:null,marginTether:num(i.tetherMargin)>0?num(i.tetherMargin):null,breakdown:[["Курс с комиссией",P?nf2.format(P)+" ₽/$":"0 ₽/$"],["Авто в рублях",rub(C)],["Логистика в рублях",rub(F)],["Авто + доставка",usd(G)],["Авто + доставка в рублях",rub(H)],["Таможня при покупке",rub(i.customsPurchaseRub)],["Таможня при прибытии",rub(i.customsArrivalRub)],["Брокер / ПТС / СБГТС",rub(i.brokerRub)]]}}
 },
 "Китай":{
   groups:[
@@ -767,11 +767,11 @@ const CONFIG={
     {title:"Расходы и маржа",note:"Суммы в рублях",fields:[
       {id:"utilCustomsRub",label:"Утиль и таможня",suffix:"₽"},{id:"brokerRub",label:"Брокер",suffix:"₽"},
       {id:"deliveryRub",label:"Стоимость доставки",suffix:"₽"},{id:"expensesRub",label:"Расходы",suffix:"₽"},
-      {id:"equipmentRub",label:"Доп. оборудование",suffix:"₽"},{id:"marginRub",label:"Маржа",suffix:"₽"},{id:"tetherMargin",label:"Tether",suffix:"USDT",hint:"Необязательно. Заполняйте только если часть маржи получили в Tether."},
+      {id:"equipmentRub",label:"Доп. оборудование",suffix:"₽"},{id:"marginRub",label:"Маржа",suffix:"₽"},{id:"kickbackRub",label:"Откат",suffix:"₽",hint:"Необязательно. Часть маржи, которую отдаём партнёру. Для старых расчётов поле остаётся пустым."},{id:"tetherMargin",label:"Tether",suffix:"USDT",hint:"Необязательно. Заполняйте только если часть маржи получили в Tether."},
       {id:"usdRateForMargin",label:"USD/RUB для пересчёта маржи в $",suffix:"₽/$",hint:"На стоимость авто не влияет. Нужен только для вкладки «Итоги»."},
     ]}
   ],
-  calc:i=>{const D=num(i.carCny)*num(i.cnyRate)*(1+num(i.conversionFee)/100),K=D+num(i.utilCustomsRub)+num(i.brokerRub)+num(i.deliveryRub)+num(i.expensesRub)+num(i.equipmentRub),L=K+num(i.marginRub),m=num(i.marginRub),r=num(i.usdRateForMargin);return{client:K,total:L,marginRub:m,marginUsd:r?m/r:null,marginTether:num(i.tetherMargin)>0?num(i.tetherMargin):null,breakdown:[["Автомобиль в рублях",rub(D)],["Утиль и таможня",rub(i.utilCustomsRub)],["Брокер",rub(i.brokerRub)],["Доставка",rub(i.deliveryRub)],["Расходы",rub(i.expensesRub)],["Доп. оборудование",rub(i.equipmentRub)]]}}
+  calc:i=>{const D=num(i.carCny)*num(i.cnyRate)*(1+num(i.conversionFee)/100),K=D+num(i.utilCustomsRub)+num(i.brokerRub)+num(i.deliveryRub)+num(i.expensesRub)+num(i.equipmentRub),gross=num(i.marginRub),kickback=num(i.kickbackRub),m=gross-kickback,L=K+gross,cleanTotal=K+m,r=num(i.usdRateForMargin);return{client:K,total:L,cleanTotal,grossMarginRub:gross,kickbackRub:kickback,marginRub:m,marginUsd:r?m/r:null,marginTether:num(i.tetherMargin)>0?num(i.tetherMargin):null,breakdown:[["Автомобиль в рублях",rub(D)],["Утиль и таможня",rub(i.utilCustomsRub)],["Брокер",rub(i.brokerRub)],["Доставка",rub(i.deliveryRub)],["Расходы",rub(i.expensesRub)],["Доп. оборудование",rub(i.equipmentRub)]]}}
 },
 "Китай через Бишкек":{
   groups:[
@@ -786,7 +786,7 @@ const CONFIG={
       {id:"utilRub",label:"Утильсбор",suffix:"₽"},
       {id:"equipmentRub",label:"Доп. оборудование",suffix:"₽"},
       {id:"usdRateForMargin",label:"Курс USD/RUB для маржи",suffix:"₽/$",hint:"На стоимость автомобиля не влияет. Используется только для пересчёта комиссии компании в доллары во вкладке «Итоги»."},
-      {id:"companyRub",label:"Комиссия компании",suffix:"₽"},{id:"tetherMargin",label:"Tether",suffix:"USDT",hint:"Необязательно. Заполняйте только если часть маржи получили в Tether."},
+      {id:"companyRub",label:"Комиссия компании",suffix:"₽"},{id:"kickbackRub",label:"Откат",suffix:"₽",hint:"Необязательно. Часть маржи, которую отдаём партнёру. Для старых расчётов поле остаётся пустым."},{id:"tetherMargin",label:"Tether",suffix:"USDT",hint:"Необязательно. Заполняйте только если часть маржи получили в Tether."},
     ]}
   ],
   calc:i=>{
@@ -794,11 +794,16 @@ const CONFIG={
     const carRub=num(i.carCny)*rate;
     const deliveryRub=num(i.deliveryBishkekCny)*rate;
     const base=carRub+deliveryRub+num(i.brokerRub)+num(i.customsRub)+num(i.utilRub)+num(i.equipmentRub);
-    const margin=num(i.companyRub);
+    const grossMargin=num(i.companyRub);
+    const kickback=num(i.kickbackRub);
+    const margin=grossMargin-kickback;
     const usdRate=num(i.usdRateForMargin);
     return{
       client:base,
-      total:base+margin,
+      total:base+grossMargin,
+      cleanTotal:base+margin,
+      grossMarginRub:grossMargin,
+      kickbackRub:kickback,
       marginRub:margin,
       marginUsd:usdRate?margin/usdRate:null,
       marginTether:num(i.tetherMargin)>0?num(i.tetherMargin):null,
@@ -824,7 +829,7 @@ const CONFIG={
     {title:"Расходы и маржа",note:"Суммы в рублях",fields:[
       {id:"logisticsRub",label:"Логистика в Россию",suffix:"₽"},{id:"brokerRub",label:"Брокер",suffix:"₽"},
       {id:"customsUtilRub",label:"Таможня и утиль",suffix:"₽"},{id:"deliveryRfRub",label:"Доставка по РФ",suffix:"₽"},
-      {id:"expensesRub",label:"Расходы",suffix:"₽"},{id:"marginRub",label:"Маржа",suffix:"₽"},{id:"tetherMargin",label:"Tether",suffix:"USDT",hint:"Необязательно. Заполняйте только если часть маржи получили в Tether."},
+      {id:"expensesRub",label:"Расходы",suffix:"₽"},{id:"marginRub",label:"Маржа",suffix:"₽"},{id:"kickbackRub",label:"Откат",suffix:"₽",hint:"Необязательно. Часть маржи, которую отдаём партнёру. Для старых расчётов поле остаётся пустым."},{id:"tetherMargin",label:"Tether",suffix:"USDT",hint:"Необязательно. Заполняйте только если часть маржи получили в Tether."},
     ]}
   ],
   calc:i=>{
@@ -834,11 +839,16 @@ const CONFIG={
     const effectiveUsdRate=baseUsdRate*(1+transferFee/100);
     const D=C*effectiveUsdRate;
     const K=D+num(i.logisticsRub)+num(i.brokerRub)+num(i.customsUtilRub)+num(i.deliveryRfRub)+num(i.expensesRub);
-    const L=K+num(i.marginRub);
-    const m=num(i.marginRub);
+    const grossMargin=num(i.marginRub);
+    const kickback=num(i.kickbackRub);
+    const m=grossMargin-kickback;
+    const L=K+grossMargin;
     return{
       client:K,
       total:L,
+      cleanTotal:K+m,
+      grossMarginRub:grossMargin,
+      kickbackRub:kickback,
       marginRub:m,
       marginUsd:effectiveUsdRate?m/effectiveUsdRate:null,
       marginTether:num(i.tetherMargin)>0?num(i.tetherMargin):null,
@@ -1074,11 +1084,13 @@ function calculate(){
   }
   const c=CONFIG[currentDirection].calc(inputs);
   document.getElementById("grandTotal").innerHTML=`${nf0.format(c.total)} <small>₽</small>`;
-  document.getElementById("clientTotal").textContent=rub(c.client);
+  document.getElementById("cleanTotal").textContent=rub(c.cleanTotal);
   document.getElementById("marginRub").textContent=rub(c.marginRub);
+  document.getElementById("kickbackRub").textContent=rub(c.kickbackRub);
   document.getElementById("marginUsd").textContent=usd(c.marginUsd);
   document.getElementById("marginTether").textContent=tether(c.marginTether);
-  document.getElementById("breakdown").innerHTML=c.breakdown.map(([k,v])=>`<div class="result-row"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join("");
+  const resultRows=[["Для клиента без маржи",rub(c.client)],...c.breakdown];
+  document.getElementById("breakdown").innerHTML=resultRows.map(([k,v])=>`<div class="result-row"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join("");
   return c
 }
 function makeRecord(){
@@ -1330,7 +1342,7 @@ function renderSummary(){
   for(const r of rows){const c=recordCalc(r);sClient+=c.client;sTotal+=c.total;const tr=document.createElement("tr");tr.innerHTML=`
     <td>${esc(fdate(r.date))}</td>
     <td><div class="name">${esc(r.title)}</div><div class="sub">${r.comment?esc(r.comment.slice(0,70)):"Без комментария"}</div></td>
-    <td>${esc(r.direction)}</td><td>${statusHtml(r.status)}${issuedDateHtml(r)}</td><td class="money">${rub(c.client)}</td><td class="money">${rub(c.total)}</td><td class="money">${rub(c.marginRub)}<div class="sub">${usd(c.marginUsd)}</div><div class="sub tether-sub">${tether(c.marginTether)}</div></td>
+    <td>${esc(r.direction)}</td><td>${statusHtml(r.status)}${issuedDateHtml(r)}</td><td class="money">${rub(c.client)}</td><td class="money">${rub(c.total)}</td><td class="money">${rub(c.cleanTotal)}</td><td class="money">${rub(c.marginRub)}<div class="sub">Откат: ${rub(c.kickbackRub)}</div><div class="sub">Полная маржа: ${rub(c.grossMarginRub)}</div><div class="sub">${usd(c.marginUsd)}</div><div class="sub tether-sub">${tether(c.marginTether)}</div></td>
     <td><div class="icon-actions">
       <button class="icon-btn edit-action" data-edit="${esc(r.id)}" title="Редактировать">✎</button>
       <button class="icon-btn comment-action" data-comment="${esc(r.id)}" title="Комментарий">💬</button>
@@ -1344,7 +1356,7 @@ function renderSummary(){
 }
 function renderMobileSummary(rows){
   const box=document.getElementById("summaryMobile");box.innerHTML=rows.length?"":"<div class='empty'>Нет записей.</div>";
-  for(const r of rows){const c=recordCalc(r);const x=document.createElement("div");x.className="mcard";x.innerHTML=`<div class="mcard-top"><div><div class="mcard-title">${esc(r.title)}</div><div class="sub">${esc(r.direction)} · ${esc(fdate(r.date))}</div></div>${statusHtml(r.status)}${issuedDateHtml(r)}</div><div class="mcard-grid"><div><div class="k">Для клиента</div><div class="v">${rub(c.client)}</div></div><div><div class="k">С маржой</div><div class="v">${rub(c.total)}</div></div><div><div class="k">Маржа</div><div class="v">${rub(c.marginRub)}</div><div class="sub">${usd(c.marginUsd)}</div><div class="sub tether-sub">${tether(c.marginTether)}</div></div><div class="mobile-actions">
+  for(const r of rows){const c=recordCalc(r);const x=document.createElement("div");x.className="mcard";x.innerHTML=`<div class="mcard-top"><div><div class="mcard-title">${esc(r.title)}</div><div class="sub">${esc(r.direction)} · ${esc(fdate(r.date))}</div></div>${statusHtml(r.status)}${issuedDateHtml(r)}</div><div class="mcard-grid"><div><div class="k">С откатом</div><div class="v">${rub(c.total)}</div></div><div><div class="k">С чистой маржой</div><div class="v">${rub(c.cleanTotal)}</div></div><div><div class="k">Чистая маржа</div><div class="v">${rub(c.marginRub)}</div><div class="sub">Откат: ${rub(c.kickbackRub)}</div><div class="sub">${usd(c.marginUsd)}</div><div class="sub tether-sub">${tether(c.marginTether)}</div></div><div class="mobile-actions">
           <button class="btn small mobile-edit" data-medit="${esc(r.id)}">✎ Изменить</button>
           <button class="btn small mobile-comment" data-mcomment="${esc(r.id)}">💬 Коммент.</button>
           <button class="btn small mobile-export" data-mxls="${esc(r.id)}">XLS</button>
@@ -1411,7 +1423,7 @@ function renderHistory(){
       <td>${scopeHtml(r.scope||"summary")}</td>
       <td>${statusHtml(r.status)}${issuedDateHtml(r)}</td>
       <td class="money">${rub(c.client)}</td>
-      <td class="money">${rub(c.marginRub)}<div class="sub">${usd(c.marginUsd)}</div><div class="sub tether-sub">${tether(c.marginTether)}</div></td>
+      <td class="money">${rub(c.marginRub)}<div class="sub">Откат: ${rub(c.kickbackRub)}</div><div class="sub">Полная маржа: ${rub(c.grossMarginRub)}</div><div class="sub">${usd(c.marginUsd)}</div><div class="sub tether-sub">${tether(c.marginTether)}</div></td>
       <td><div class="icon-actions">
         <button class="icon-btn edit-action" data-hedit="${esc(r.id)}" title="Редактировать">✎</button>
         <button class="icon-btn comment-action" data-hcomment="${esc(r.id)}" title="Комментарий">💬</button>
@@ -1440,7 +1452,7 @@ function renderMobileHistory(rows){
     x.innerHTML=`<div class="mcard-top"><div><div class="mcard-title">${esc(r.title)}</div><div class="sub">${esc(r.direction)} · ${esc(fdate(r.date))}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${scopeHtml(r.scope||"summary")}${statusHtml(r.status)}${issuedDateHtml(r)}</div></div>
       <div class="mcard-grid">
         <div><div class="k">Для клиента</div><div class="v">${rub(c.client)}</div></div>
-        <div><div class="k">Маржа</div><div class="v">${rub(c.marginRub)}</div><div class="sub">${usd(c.marginUsd)}</div><div class="sub tether-sub">${tether(c.marginTether)}</div></div>
+        <div><div class="k">Чистая маржа</div><div class="v">${rub(c.marginRub)}</div><div class="sub">Откат: ${rub(c.kickbackRub)}</div><div class="sub">${usd(c.marginUsd)}</div><div class="sub tether-sub">${tether(c.marginTether)}</div></div>
         <div class="mobile-actions">
           <button class="btn small mobile-edit" data-hmedit="${esc(r.id)}">✎ Изменить</button>
           ${(r.scope||"summary")==="history"?`<button class="btn small promote-action" data-hmpromote="${esc(r.id)}">→ В Сводку</button>`:""}
@@ -1561,7 +1573,7 @@ function renderAnalytics(){
 }
 function renderDetails(rows){
   const b=document.getElementById("detailsBody");b.innerHTML="";
-  for(const r of rows){const c=recordCalc(r),tr=document.createElement("tr");const reportDate=analyticsRecordDate(r);tr.innerHTML=`<td>${esc(reportDate?fdate(reportDate):"Без даты")}<div class="sub">${esc(analyticsDateKind(r))}</div></td><td><div class="name">${esc(r.title)}</div></td><td>${esc(r.direction)}</td><td>${statusHtml(r.status)}${issuedDateHtml(r)}</td><td class="money">${rub(c.client)}</td><td class="money">${rub(c.marginRub)}</td><td class="money">${usd(c.marginUsd)}</td><td class="money">${tether(c.marginTether)}</td><td><button class="icon-btn" data-dedit="${esc(r.id)}">✎</button></td>`;b.appendChild(tr)}
+  for(const r of rows){const c=recordCalc(r),tr=document.createElement("tr");const reportDate=analyticsRecordDate(r);tr.innerHTML=`<td>${esc(reportDate?fdate(reportDate):"Без даты")}<div class="sub">${esc(analyticsDateKind(r))}</div></td><td><div class="name">${esc(r.title)}</div></td><td>${esc(r.direction)}</td><td>${statusHtml(r.status)}${issuedDateHtml(r)}</td><td class="money">${rub(c.client)}</td><td class="money">${rub(c.grossMarginRub)}</td><td class="money">${rub(c.kickbackRub)}</td><td class="money">${rub(c.marginRub)}</td><td class="money">${usd(c.marginUsd)}</td><td class="money">${tether(c.marginTether)}</td><td><button class="icon-btn" data-dedit="${esc(r.id)}">✎</button></td>`;b.appendChild(tr)}
   document.getElementById("detailsEmpty").style.display=rows.length?"none":"block";b.querySelectorAll("[data-dedit]").forEach(x=>x.onclick=()=>editRecord(x.dataset.dedit))
 }
 ["anFrom","anTo","anDirection"].forEach(id=>document.getElementById(id).addEventListener("change",renderAnalytics));
@@ -1611,13 +1623,13 @@ function excelHtml(title,headers,rows){
 function recordRows(r){
   const c=recordCalc(r),rows=[["Направление",r.direction],["Автомобиль / клиент",r.title],["Дата расчёта",r.date||""],["Статус",r.status||""],["Дата выдачи",r.issuedDate||""],["Комментарий",r.comment||""]];
   for(const g of CONFIG[r.direction].groups)for(const f of g.fields)rows.push([f.label,r.inputs?.[f.id]??""]);
-  rows.push(["Итого для клиента",Math.round(c.client*100)/100],["Итого с маржой",Math.round(c.total*100)/100],["Маржа ₽",Math.round(c.marginRub*100)/100],["Маржа $",c.marginUsd==null?"":Math.round(c.marginUsd*100)/100],["Tether",c.marginTether==null?"":Math.round(c.marginTether*100)/100]);
+  rows.push(["Для клиента без маржи",Math.round(c.client*100)/100],["Итого с откатом",Math.round(c.total*100)/100],["Итого с чистой маржой",Math.round(c.cleanTotal*100)/100],["Полная маржа ₽",Math.round(c.grossMarginRub*100)/100],["Откат ₽",Math.round(c.kickbackRub*100)/100],["Чистая маржа ₽",Math.round(c.marginRub*100)/100],["Чистая маржа $",c.marginUsd==null?"":Math.round(c.marginUsd*100)/100],["Tether",c.marginTether==null?"":Math.round(c.marginTether*100)/100]);
   return rows
 }
 function exportSingleExcel(r){if(!r)r=makeRecord();saveBlob(excelHtml("Расчёт "+r.title,["Поле","Значение"],recordRows(r)),safeName(r.title)+".xls","application/vnd.ms-excel")}
 function exportSummaryExcel(){
-  const rows=getSummaryRows().map(r=>{const c=recordCalc(r);return[r.date||"",r.issuedDate||"",r.title,r.direction,r.status||"",r.comment||"",Math.round(c.client),Math.round(c.total),Math.round(c.marginRub),c.marginUsd==null?"":Math.round(c.marginUsd*100)/100,c.marginTether==null?"":Math.round(c.marginTether*100)/100]});
-  saveBlob(excelHtml("Сводка",["Дата расчёта","Дата выдачи","Автомобиль","Направление","Статус","Комментарий","Для клиента ₽","С маржой ₽","Маржа ₽","Маржа $","Tether"],rows),"svodka.xls","application/vnd.ms-excel")
+  const rows=getSummaryRows().map(r=>{const c=recordCalc(r);return[r.date||"",r.issuedDate||"",r.title,r.direction,r.status||"",r.comment||"",Math.round(c.client),Math.round(c.total),Math.round(c.cleanTotal),Math.round(c.grossMarginRub),Math.round(c.kickbackRub),Math.round(c.marginRub),c.marginUsd==null?"":Math.round(c.marginUsd*100)/100,c.marginTether==null?"":Math.round(c.marginTether*100)/100]});
+  saveBlob(excelHtml("Сводка",["Дата расчёта","Дата выдачи","Автомобиль","Направление","Статус","Комментарий","Без маржи ₽","Итого с откатом ₽","Итого с чистой маржой ₽","Полная маржа ₽","Откат ₽","Чистая маржа ₽","Чистая маржа $","Tether"],rows),"svodka.xls","application/vnd.ms-excel")
 }
 function printHtml(title,body){
   const w=window.open("","_blank");if(!w){toast("Разреши всплывающие окна для PDF");return}
@@ -1754,7 +1766,7 @@ function printHtml(title,body){
 </style></head><body><h1>${esc(title)}</h1>${body}</body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),250)
 }
 function printSingle(r){if(!r)r=makeRecord();const rows=recordRows(r);printHtml("Расчёт "+r.title,`<table>${rows.map(x=>`<tr><th>${esc(x[0])}</th><td>${esc(x[1])}</td></tr>`).join("")}</table>`)}
-function printSummary(){const rows=getSummaryRows();printHtml("Сводка расчётов",`<table><tr><th>Дата расчёта</th><th>Дата выдачи</th><th>Автомобиль</th><th>Направление</th><th>Статус</th><th>Для клиента</th><th>С маржой</th><th>Маржа</th></tr>${rows.map(r=>{const c=recordCalc(r);return`<tr><td>${esc(fdate(r.date))}</td><td>${esc(r.issuedDate?fdate(r.issuedDate):"")}</td><td>${esc(r.title)}</td><td>${esc(r.direction)}</td><td>${esc(r.status||"")}</td><td>${rub(c.client)}</td><td>${rub(c.total)}</td><td>${rub(c.marginRub)} / ${usd(c.marginUsd)} / ${tether(c.marginTether)}</td></tr>`}).join("")}</table>`)}
+function printSummary(){const rows=getSummaryRows();printHtml("Сводка расчётов",`<table><tr><th>Дата расчёта</th><th>Дата выдачи</th><th>Автомобиль</th><th>Направление</th><th>Статус</th><th>Без маржи</th><th>С откатом</th><th>С чистой маржой</th><th>Полная маржа</th><th>Откат</th><th>Чистая маржа</th></tr>${rows.map(r=>{const c=recordCalc(r);return`<tr><td>${esc(fdate(r.date))}</td><td>${esc(r.issuedDate?fdate(r.issuedDate):"")}</td><td>${esc(r.title)}</td><td>${esc(r.direction)}</td><td>${esc(r.status||"")}</td><td>${rub(c.client)}</td><td>${rub(c.total)}</td><td>${rub(c.cleanTotal)}</td><td>${rub(c.grossMarginRub)}</td><td>${rub(c.kickbackRub)}</td><td>${rub(c.marginRub)} / ${usd(c.marginUsd)} / ${tether(c.marginTether)}</td></tr>`}).join("")}</table>`)}
 document.getElementById("singleExcelBtn").onclick=()=>exportSingleExcel();document.getElementById("singlePdfBtn").onclick=()=>printSingle();document.getElementById("summaryExcelBtn").onclick=exportSummaryExcel;document.getElementById("summaryPdfBtn").onclick=printSummary;
 
 
