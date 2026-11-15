@@ -57,7 +57,7 @@ input:focus,select:focus,textarea:focus{border-color:#91a7d5;box-shadow:0 0 0 4p
 .margin-box .k{font-size:10px;color:#8c939e}.margin-box .v{font-size:15px;font-weight:800;margin-top:3px}
 .actions-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .edit-banner{display:none;background:#fff1f1;border:1px solid #ef9a9a;border-radius:13px;padding:10px 12px;color:#a61b1b;font-size:12px;font-weight:700;align-items:center;justify-content:space-between;gap:10px}.edit-banner.show{display:flex}.edit-banner.stale{background:#fff7ed;border-color:#fdba74;color:#9a3412}
-.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.toolbar .grow{flex:1;min-width:220px}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.toolbar .grow{flex:1;min-width:220px}.export-period{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.export-period .period-field{min-width:145px}.export-period .period-field label{margin-bottom:4px;font-size:10px;color:#777e88}.export-period .period-field input{height:40px}
 .filter-grid{display:grid;grid-template-columns:1.25fr repeat(2,minmax(150px,.55fr));gap:9px}
 .summary-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:14px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px}.stat-k{font-size:10px;color:#8b929c;text-transform:uppercase;letter-spacing:.07em;font-weight:750}.stat-v{font-size:23px;font-weight:850;letter-spacing:-.03em;margin-top:6px}
@@ -473,7 +473,7 @@ tbody tr:hover{background:#fafbfc}.name{font-weight:750}.sub{font-size:10px;colo
 <div class="page" id="appPage">
   <div class="header">
     <div>
-      <div class="eyebrow"><span class="dot"></span>Автокалькулятор <span class="build-tag">v0.22</span></div>
+      <div class="eyebrow"><span class="dot"></span>Автокалькулятор <span class="build-tag">v0.23</span></div>
       <h1>Автокалькулятор <span class="brand-by">by forangge</span></h1>
       <p class="subtitle">Бишкек, Харгос, Китай, Китай через Бишкек и Корея в одном интерфейсе.</p>
     </div>
@@ -628,6 +628,11 @@ tbody tr:hover{background:#fafbfc}.name{font-weight:750}.sub{font-size:10px;colo
           <button type="button" class="status-multi-reset">Сбросить статусы</button>
         </div>
       </div>
+      <div class="export-period" title="Период выгрузки по дате расчёта">
+        <div class="period-field"><label>Дата от</label><input id="summaryExportFrom" type="date"></div>
+        <div class="period-field"><label>Дата до</label><input id="summaryExportTo" type="date"></div>
+        <button class="btn small" id="summaryExportAllTime" type="button">За всё время</button>
+      </div>
       <button class="btn" id="summaryExcelBtn">Выгрузить Excel</button>
       <button class="btn" id="summaryPdfBtn">Выгрузить PDF</button>
     </div>
@@ -668,7 +673,13 @@ tbody tr:hover{background:#fafbfc}.name{font-weight:750}.sub{font-size:10px;colo
         </div>
       </div></div>
       </div>
-      <div class="quick-periods"><button class="btn small" id="thisMonth">Этот месяц</button><button class="btn small" id="prevMonth">Прошлый месяц</button><button class="btn small" id="allTime">За всё время</button></div>
+      <div class="quick-periods">
+        <button class="btn small" id="thisMonth">Этот месяц</button>
+        <button class="btn small" id="prevMonth">Прошлый месяц</button>
+        <button class="btn small" id="allTime">За всё время</button>
+        <button class="btn" id="analyticsExcelBtn">Выгрузить Excel</button>
+        <button class="btn" id="analyticsPdfBtn">Выгрузить PDF</button>
+      </div>
 
       <div class="analytics-grid">
         <div class="analytics-card"><div class="k" id="anCountLabel">Машин</div><div class="v" id="anCount">0</div><div class="note" id="anPeriodText">За всё время</div></div>
@@ -703,6 +714,7 @@ tbody tr:hover{background:#fafbfc}.name{font-weight:750}.sub{font-size:10px;colo
 <div class="sync-state" id="syncState" style="display:none">Синхронизация</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const SUPABASE_URL="https://lvhpnatpsfodqfkvsmnh.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_DCjGSeXT4qQ89OkDVZx_Pw_PZDCO3yV";
@@ -1336,6 +1348,26 @@ function getSummaryRows(){
     return(!q||bag.includes(q))&&(!d||r.direction===d)&&statusFilterMatches(r.status,statuses)
   })
 }
+function getSummaryExportRows(){
+  const from=document.getElementById("summaryExportFrom").value;
+  const to=document.getElementById("summaryExportTo").value;
+  if(from&&to&&from>to){
+    toast("Дата «от» не может быть позже даты «до»");
+    return null;
+  }
+  return getSummaryRows().filter(r=>{
+    if(from&&(!r.date||r.date<from))return false;
+    if(to&&(!r.date||r.date>to))return false;
+    return true;
+  });
+}
+function summaryExportPeriodText(){
+  const from=document.getElementById("summaryExportFrom").value;
+  const to=document.getElementById("summaryExportTo").value;
+  if(!from&&!to)return "За всё время";
+  return `${from?fdate(from):"начало"} → ${to?fdate(to):"сегодня"}`;
+}
+
 function renderSummary(){
   const rows=getSummaryRows(),body=document.getElementById("summaryBody");body.innerHTML="";
   let sClient=0,sTotal=0;
@@ -1614,22 +1646,101 @@ document.getElementById("commentSave").onclick=async()=>{
 };
 document.getElementById("commentModal").onclick=e=>{if(e.target.id==="commentModal")closeComment()};
 
-function saveBlob(content,name,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 function safeName(s){return String(s||"raschet").replace(/[\\/:*?"<>|]+/g," ").trim().slice(0,60)||"raschet"}
-function excelHtml(title,headers,rows){
-  const table=`<table border="1"><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table>`;
-  return `\ufeff<html><head><meta charset="UTF-8"></head><body><h2>${esc(title)}</h2>${table}</body></html>`
+function exportXlsx(filename,sheetName,rows){
+  if(!window.XLSX){
+    toast("Модуль Excel не загрузился. Обнови страницу и попробуй ещё раз.");
+    return;
+  }
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  const widths=[];
+  for(const row of rows){
+    row.forEach((value,i)=>{
+      const len=String(value??"").length;
+      widths[i]=Math.min(Math.max(widths[i]||0,len+2,10),42);
+    });
+  }
+  ws["!cols"]=widths.map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,String(sheetName||"Лист1").slice(0,31));
+  XLSX.writeFile(wb,filename,{compression:true});
 }
+
 function recordRows(r){
   const c=recordCalc(r),rows=[["Направление",r.direction],["Автомобиль / клиент",r.title],["Дата расчёта",r.date||""],["Статус",r.status||""],["Дата выдачи",r.issuedDate||""],["Комментарий",r.comment||""]];
   for(const g of CONFIG[r.direction].groups)for(const f of g.fields)rows.push([f.label,r.inputs?.[f.id]??""]);
   rows.push(["Для клиента без маржи",Math.round(c.client*100)/100],["Итого с откатом",Math.round(c.total*100)/100],["Итого с чистой маржой",Math.round(c.cleanTotal*100)/100],["Полная маржа ₽",Math.round(c.grossMarginRub*100)/100],["Откат ₽",Math.round(c.kickbackRub*100)/100],["Чистая маржа ₽",Math.round(c.marginRub*100)/100],["Чистая маржа $",c.marginUsd==null?"":Math.round(c.marginUsd*100)/100],["Tether",c.marginTether==null?"":Math.round(c.marginTether*100)/100]);
   return rows
 }
-function exportSingleExcel(r){if(!r)r=makeRecord();saveBlob(excelHtml("Расчёт "+r.title,["Поле","Значение"],recordRows(r)),safeName(r.title)+".xls","application/vnd.ms-excel")}
+function exportSingleExcel(r){
+  if(!r)r=makeRecord();
+  exportXlsx(safeName(r.title)+".xlsx","Расчёт",[["Поле","Значение"],...recordRows(r)]);
+}
 function exportSummaryExcel(){
-  const rows=getSummaryRows().map(r=>{const c=recordCalc(r);return[r.date||"",r.issuedDate||"",r.title,r.direction,r.status||"",r.comment||"",Math.round(c.client),Math.round(c.total),Math.round(c.cleanTotal),Math.round(c.grossMarginRub),Math.round(c.kickbackRub),Math.round(c.marginRub),c.marginUsd==null?"":Math.round(c.marginUsd*100)/100,c.marginTether==null?"":Math.round(c.marginTether*100)/100]});
-  saveBlob(excelHtml("Сводка",["Дата расчёта","Дата выдачи","Автомобиль","Направление","Статус","Комментарий","Без маржи ₽","Итого с откатом ₽","Итого с чистой маржой ₽","Полная маржа ₽","Откат ₽","Чистая маржа ₽","Чистая маржа $","Tether"],rows),"svodka.xls","application/vnd.ms-excel")
+  const filtered=getSummaryExportRows();
+  if(filtered==null)return;
+  const headers=["Дата расчёта","Дата выдачи","Автомобиль","Направление","Статус","Комментарий","Без маржи ₽","Итого с откатом ₽","Итого с чистой маржой ₽","Полная маржа ₽","Откат ₽","Чистая маржа ₽","Чистая маржа $","Tether"];
+  const rows=filtered.map(r=>{const c=recordCalc(r);return[r.date||"",r.issuedDate||"",r.title,r.direction,r.status||"",r.comment||"",Math.round(c.client),Math.round(c.total),Math.round(c.cleanTotal),Math.round(c.grossMarginRub),Math.round(c.kickbackRub),Math.round(c.marginRub),c.marginUsd==null?"":Math.round(c.marginUsd*100)/100,c.marginTether==null?"":Math.round(c.marginTether*100)/100]});
+  exportXlsx("svodka_"+today()+".xlsx","Сводка",[
+    ["Период выгрузки",summaryExportPeriodText()],
+    [],
+    headers,
+    ...rows
+  ]);
+}
+function analyticsExportMeta(){
+  const from=document.getElementById("anFrom").value;
+  const to=document.getElementById("anTo").value;
+  const direction=document.getElementById("anDirection").value||"Все направления";
+  const statuses=selectedStatuses("anStatusMulti");
+  return{
+    period:(!from&&!to)?"За всё время":`${from?fdate(from):"начало"} → ${to?fdate(to):"сегодня"}`,
+    direction,
+    statuses:statuses.length?statuses.map(s=>s==="__none"?"Без статуса":s).join(", "):"Все статусы"
+  };
+}
+function exportAnalyticsExcel(){
+  const rows=analyticsRows();
+  const meta=analyticsExportMeta();
+  let totalRub=0,totalUsd=0,totalTether=0,usdCount=0,tetherCount=0;
+  for(const r of rows){
+    const c=recordCalc(r);
+    totalRub+=c.marginRub;
+    if(c.marginUsd!=null&&Number.isFinite(c.marginUsd)){totalUsd+=c.marginUsd;usdCount++}
+    if(c.marginTether!=null&&Number.isFinite(Number(c.marginTether))&&Number(c.marginTether)>0){totalTether+=Number(c.marginTether);tetherCount++}
+  }
+  const headers=["Дата учёта","Тип даты","Автомобиль","Направление","Статус","Комментарий","Без маржи ₽","Итого с откатом ₽","Итого с чистой маржой ₽","Полная маржа ₽","Откат ₽","Чистая маржа ₽","Чистая маржа $","Tether"];
+  const data=rows.map(r=>{
+    const c=recordCalc(r),reportDate=analyticsRecordDate(r);
+    return[
+      reportDate||"",
+      analyticsDateKind(r),
+      r.title,
+      r.direction,
+      r.status||"",
+      r.comment||"",
+      Math.round(c.client),
+      Math.round(c.total),
+      Math.round(c.cleanTotal),
+      Math.round(c.grossMarginRub),
+      Math.round(c.kickbackRub),
+      Math.round(c.marginRub),
+      c.marginUsd==null?"":Math.round(c.marginUsd*100)/100,
+      c.marginTether==null?"":Math.round(c.marginTether*100)/100
+    ];
+  });
+  exportXlsx("itogi_"+today()+".xlsx","Итоги",[
+    ["Период",meta.period],
+    ["Направление",meta.direction],
+    ["Статусы",meta.statuses],
+    ["Машин",rows.length],
+    ["Чистая маржа ₽",Math.round(totalRub)],
+    ["Чистая маржа $",usdCount?Math.round(totalUsd*100)/100:""],
+    ["Tether",tetherCount?Math.round(totalTether*100)/100:""],
+    [],
+    headers,
+    ...data
+  ]);
 }
 function printHtml(title,body){
   const w=window.open("","_blank");if(!w){toast("Разреши всплывающие окна для PDF");return}
@@ -1766,9 +1877,34 @@ function printHtml(title,body){
 </style></head><body><h1>${esc(title)}</h1>${body}</body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),250)
 }
 function printSingle(r){if(!r)r=makeRecord();const rows=recordRows(r);printHtml("Расчёт "+r.title,`<table>${rows.map(x=>`<tr><th>${esc(x[0])}</th><td>${esc(x[1])}</td></tr>`).join("")}</table>`)}
-function printSummary(){const rows=getSummaryRows();printHtml("Сводка расчётов",`<table><tr><th>Дата расчёта</th><th>Дата выдачи</th><th>Автомобиль</th><th>Направление</th><th>Статус</th><th>Без маржи</th><th>С откатом</th><th>С чистой маржой</th><th>Полная маржа</th><th>Откат</th><th>Чистая маржа</th></tr>${rows.map(r=>{const c=recordCalc(r);return`<tr><td>${esc(fdate(r.date))}</td><td>${esc(r.issuedDate?fdate(r.issuedDate):"")}</td><td>${esc(r.title)}</td><td>${esc(r.direction)}</td><td>${esc(r.status||"")}</td><td>${rub(c.client)}</td><td>${rub(c.total)}</td><td>${rub(c.cleanTotal)}</td><td>${rub(c.grossMarginRub)}</td><td>${rub(c.kickbackRub)}</td><td>${rub(c.marginRub)} / ${usd(c.marginUsd)} / ${tether(c.marginTether)}</td></tr>`}).join("")}</table>`)}
-document.getElementById("singleExcelBtn").onclick=()=>exportSingleExcel();document.getElementById("singlePdfBtn").onclick=()=>printSingle();document.getElementById("summaryExcelBtn").onclick=exportSummaryExcel;document.getElementById("summaryPdfBtn").onclick=printSummary;
-
+function printSummary(){
+  const rows=getSummaryExportRows();
+  if(rows==null)return;
+  const period=summaryExportPeriodText();
+  printHtml("Сводка расчётов",`<p><strong>Период выгрузки:</strong> ${esc(period)}</p><table><tr><th>Дата расчёта</th><th>Дата выдачи</th><th>Автомобиль</th><th>Направление</th><th>Статус</th><th>Без маржи</th><th>С откатом</th><th>С чистой маржой</th><th>Полная маржа</th><th>Откат</th><th>Чистая маржа</th></tr>${rows.map(r=>{const c=recordCalc(r);return`<tr><td>${esc(fdate(r.date))}</td><td>${esc(r.issuedDate?fdate(r.issuedDate):"")}</td><td>${esc(r.title)}</td><td>${esc(r.direction)}</td><td>${esc(r.status||"")}</td><td>${rub(c.client)}</td><td>${rub(c.total)}</td><td>${rub(c.cleanTotal)}</td><td>${rub(c.grossMarginRub)}</td><td>${rub(c.kickbackRub)}</td><td>${rub(c.marginRub)} / ${usd(c.marginUsd)} / ${tether(c.marginTether)}</td></tr>`}).join("")}</table>`)
+}
+function printAnalytics(){
+  const rows=analyticsRows();
+  const meta=analyticsExportMeta();
+  let totalRub=0,totalUsd=0,totalTether=0,usdCount=0,tetherCount=0;
+  for(const r of rows){
+    const c=recordCalc(r);
+    totalRub+=c.marginRub;
+    if(c.marginUsd!=null&&Number.isFinite(c.marginUsd)){totalUsd+=c.marginUsd;usdCount++}
+    if(c.marginTether!=null&&Number.isFinite(Number(c.marginTether))&&Number(c.marginTether)>0){totalTether+=Number(c.marginTether);tetherCount++}
+  }
+  const summary=`<p><strong>Период:</strong> ${esc(meta.period)}<br><strong>Направление:</strong> ${esc(meta.direction)}<br><strong>Статусы:</strong> ${esc(meta.statuses)}</p>
+  <p><strong>Машин:</strong> ${rows.length} · <strong>Чистая маржа:</strong> ${rub(totalRub)} · <strong>Чистая маржа $:</strong> ${usd(usdCount?totalUsd:null)} · <strong>Tether:</strong> ${tether(tetherCount?totalTether:null)}</p>`;
+  const table=`<table><tr><th>Дата учёта</th><th>Автомобиль</th><th>Направление</th><th>Статус</th><th>Полная маржа</th><th>Откат</th><th>Чистая маржа</th><th>Чистая маржа $</th><th>Tether</th></tr>${rows.map(r=>{const c=recordCalc(r),reportDate=analyticsRecordDate(r);return`<tr><td>${esc(reportDate?fdate(reportDate):"Без даты")}<br><small>${esc(analyticsDateKind(r))}</small></td><td>${esc(r.title)}</td><td>${esc(r.direction)}</td><td>${esc(r.status||"Без статуса")}</td><td>${rub(c.grossMarginRub)}</td><td>${rub(c.kickbackRub)}</td><td>${rub(c.marginRub)}</td><td>${usd(c.marginUsd)}</td><td>${tether(c.marginTether)}</td></tr>`}).join("")}</table>`;
+  printHtml("Итоги",summary+table);
+}
+document.getElementById("singleExcelBtn").onclick=()=>exportSingleExcel();
+document.getElementById("singlePdfBtn").onclick=()=>printSingle();
+document.getElementById("summaryExcelBtn").onclick=exportSummaryExcel;
+document.getElementById("summaryPdfBtn").onclick=printSummary;
+document.getElementById("summaryExportAllTime").onclick=()=>{document.getElementById("summaryExportFrom").value="";document.getElementById("summaryExportTo").value=""};
+document.getElementById("analyticsExcelBtn").onclick=exportAnalyticsExcel;
+document.getElementById("analyticsPdfBtn").onclick=printAnalytics;
 
 function loginToEmail(login){
   const v=(login||"").trim().toLowerCase();
