@@ -473,7 +473,7 @@ tbody tr:hover{background:#fafbfc}.name{font-weight:750}.sub{font-size:10px;colo
 <div class="page" id="appPage">
   <div class="header">
     <div>
-      <div class="eyebrow"><span class="dot"></span>Автокалькулятор <span class="build-tag">v0.24</span></div>
+      <div class="eyebrow"><span class="dot"></span>Автокалькулятор <span class="build-tag">v0.25</span></div>
       <h1>Автокалькулятор <span class="brand-by">by forangge</span></h1>
       <p class="subtitle">Бишкек, Харгос, Китай, Китай через Бишкек и Корея в одном интерфейсе.</p>
     </div>
@@ -714,7 +714,7 @@ tbody tr:hover{background:#fafbfc}.name{font-weight:750}.sub{font-size:10px;colo
 <div class="sync-state" id="syncState" style="display:none">Синхронизация</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script>
 const SUPABASE_URL="https://lvhpnatpsfodqfkvsmnh.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_DCjGSeXT4qQ89OkDVZx_Pw_PZDCO3yV";
@@ -1654,9 +1654,6 @@ function exportXlsx(filename,sheetName,rows){
   }
 
   const ws=XLSX.utils.aoa_to_sheet(rows);
-
-  // Явные размеры нужны для одинакового отображения XLSX в Excel на Windows и macOS.
-  // Без высоты строк Excel for Mac иногда делает строки слишком низкими, и текст визуально наезжает.
   const widths=[];
   for(const row of rows){
     row.forEach((value,i)=>{
@@ -1666,17 +1663,45 @@ function exportXlsx(filename,sheetName,rows){
   }
   ws["!cols"]=widths.map(w=>({wch:w}));
 
-  // Пустые служебные строки оставляем компактными, остальные принудительно делаем не ниже 22 pt.
-  ws["!rows"]=rows.map(row=>{
-    const hasValue=row.some(value=>String(value??"").trim()!=="");
-    return{hpt:hasValue?22:10};
+  // Excel for Mac не всегда самостоятельно подбирает высоту строк.
+  // Считаем её по явным переносам и по ожидаемому переносу длинного текста
+  // с небольшим запасом на отличия шрифтов Windows/macOS.
+  function estimatedLines(value,columnWidth){
+    const lineWidth=Math.max(8,Math.floor(columnWidth*.73));
+    return String(value??"").split(/\r\n|\r|\n/).reduce((sum,part)=>{
+      // Каждая явная строка занимает минимум одну визуальную строку.
+      // Кириллица и пробелы могут быть шире среднего символа Excel.
+      return sum+Math.max(1,Math.ceil(part.length/lineWidth));
+    },0);
+  }
+
+  const cellStyle={
+    font:{name:"Arial",sz:11},
+    alignment:{vertical:"top",wrapText:true}
+  };
+  ws["!rows"]=rows.map((row,r)=>{
+    const nonEmpty=row.some(value=>String(value??"").trim()!=="");
+    if(!nonEmpty)return{hpt:10};
+    let lines=1;
+    row.forEach((value,c)=>{
+      const cell=ws[XLSX.utils.encode_cell({r,c})];
+      if(cell){
+        // xlsx-js-style записывает wrapText в реальный стиль XLSX.
+        cell.s=cellStyle;
+      }
+      if(value!==null&&value!==undefined&&String(value)!==""){
+        lines=Math.max(lines,estimatedLines(value,widths[c]||14));
+      }
+    });
+    // Предел Excel: 409 пунктов. Обычная строка 22 pt,
+    // многострочные комментарии получают высоту по содержимому.
+    return{hpt:Math.min(405,Math.ceil(lines*18+4))};
   });
 
   const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,ws,String(sheetName||"Лист1").slice(0,31));
   XLSX.writeFile(wb,filename,{compression:true,cellStyles:true});
 }
-
 function recordRows(r){
   const c=recordCalc(r),rows=[["Направление",r.direction],["Автомобиль / клиент",r.title],["Дата расчёта",r.date||""],["Статус",r.status||""],["Дата выдачи",r.issuedDate||""],["Комментарий",r.comment||""]];
   for(const g of CONFIG[r.direction].groups)for(const f of g.fields)rows.push([f.label,r.inputs?.[f.id]??""]);
