@@ -473,7 +473,7 @@ tbody tr:hover{background:#fafbfc}.name{font-weight:750}.sub{font-size:10px;colo
 <div class="page" id="appPage">
   <div class="header">
     <div>
-      <div class="eyebrow"><span class="dot"></span>Автокалькулятор <span class="build-tag">v0.23</span></div>
+      <div class="eyebrow"><span class="dot"></span>Автокалькулятор <span class="build-tag">v0.24</span></div>
       <h1>Автокалькулятор <span class="brand-by">by forangge</span></h1>
       <p class="subtitle">Бишкек, Харгос, Китай, Китай через Бишкек и Корея в одном интерфейсе.</p>
     </div>
@@ -1652,18 +1652,29 @@ function exportXlsx(filename,sheetName,rows){
     toast("Модуль Excel не загрузился. Обнови страницу и попробуй ещё раз.");
     return;
   }
+
   const ws=XLSX.utils.aoa_to_sheet(rows);
+
+  // Явные размеры нужны для одинакового отображения XLSX в Excel на Windows и macOS.
+  // Без высоты строк Excel for Mac иногда делает строки слишком низкими, и текст визуально наезжает.
   const widths=[];
   for(const row of rows){
     row.forEach((value,i)=>{
       const len=String(value??"").length;
-      widths[i]=Math.min(Math.max(widths[i]||0,len+2,10),42);
+      widths[i]=Math.min(Math.max(widths[i]||0,len+2,14),50);
     });
   }
   ws["!cols"]=widths.map(w=>({wch:w}));
+
+  // Пустые служебные строки оставляем компактными, остальные принудительно делаем не ниже 22 pt.
+  ws["!rows"]=rows.map(row=>{
+    const hasValue=row.some(value=>String(value??"").trim()!=="");
+    return{hpt:hasValue?22:10};
+  });
+
   const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,ws,String(sheetName||"Лист1").slice(0,31));
-  XLSX.writeFile(wb,filename,{compression:true});
+  XLSX.writeFile(wb,filename,{compression:true,cellStyles:true});
 }
 
 function recordRows(r){
