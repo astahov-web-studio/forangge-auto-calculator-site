@@ -473,7 +473,7 @@ tbody tr:hover{background:#fafbfc}.name{font-weight:750}.sub{font-size:10px;colo
 <div class="page" id="appPage">
   <div class="header">
     <div>
-      <div class="eyebrow"><span class="dot"></span>Автокалькулятор <span class="build-tag">v0.25</span></div>
+      <div class="eyebrow"><span class="dot"></span>Автокалькулятор <span class="build-tag">v0.26</span></div>
       <h1>Автокалькулятор <span class="brand-by">by forangge</span></h1>
       <p class="subtitle">Бишкек, Харгос, Китай, Китай через Бишкек и Корея в одном интерфейсе.</p>
     </div>
@@ -753,7 +753,7 @@ const CONFIG={
       {id:"companyRub",label:"Комиссия компании",suffix:"₽"},{id:"kickbackRub",label:"Откат",suffix:"₽",hint:"Необязательно. Часть маржи, которую отдаём партнёру. Для старых расчётов поле остаётся пустым."},{id:"tetherMargin",label:"Tether",suffix:"USDT",hint:"Необязательно. Заполняйте только если часть маржи получили в Tether."},
     ]}
   ],
-  calc:i=>{const S=num(i.usdRate)*(1+num(i.transferFee)/100),B=num(i.carUsd)*S,E=num(i.logisticsUsd)*S,G=num(i.bishkekUsd)*S,J=num(i.prepRub),K=(B+E+G+J)*(1+num(i.tezerFee)/100),N=K+num(i.utilRub),gross=num(i.companyRub),kickback=num(i.kickbackRub),m=gross-kickback,O=N+gross,cleanTotal=N+m;return{client:N,total:O,cleanTotal,grossMarginRub:gross,kickbackRub:kickback,marginRub:m,marginUsd:S?m/S:null,marginTether:num(i.tetherMargin)>0?num(i.tetherMargin):null,breakdown:[["Курс с комиссией",S?nf2.format(S)+" ₽/$":"0 ₽/$"],["Автомобиль",rub(B)],["Логистика",rub(E)],["Расходы в Бишкеке",rub(G)],["Расходы с учётом обмена",rub(K)],["Утильсбор",rub(i.utilRub)],["Без утиля",S?usd((N-num(i.utilRub))/S):"—"],["С маржой без утиля",S?usd((O-num(i.utilRub))/S):"—"]]}}
+  calc:i=>{const S=num(i.usdRate)*(1+num(i.transferFee)/100),B=num(i.carUsd)*S,E=num(i.logisticsUsd)*S,G=num(i.bishkekUsd)*S,J=num(i.prepRub),K=(B+E+G+J)*(1+num(i.tezerFee)/100),N=K+num(i.utilRub),gross=num(i.companyRub),kickback=num(i.kickbackRub),m=gross-kickback,O=N+gross,cleanTotal=N+m;return{client:N,total:O,cleanTotal,grossMarginRub:gross,kickbackRub:kickback,marginRub:m,marginUsd:S?m/S:null,marginTether:num(i.tetherMargin)>0?num(i.tetherMargin):null,breakdown:[["Курс с комиссией",S?nf2.format(S)+" ₽/$":"0 ₽/$"],["Автомобиль",`${rub(B)} / ${S>0?usd(B/S):"—"}`],["Логистика",`${rub(E)} / ${S>0?usd(E/S):"—"}`],["Расходы в Бишкеке",`${rub(G)} / ${S>0?usd(G/S):"—"}`],["Расходы с учётом обмена",rub(K)],["Утильсбор",rub(i.utilRub)],["Без утиля",S?usd((N-num(i.utilRub))/S):"—"],["С маржой без утиля",S?usd((O-num(i.utilRub))/S):"—"]]}}
 },
 "Харгос":{
   groups:[
