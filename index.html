@@ -473,9 +473,9 @@ tbody tr:hover{background:#fafbfc}.name{font-weight:750}.sub{font-size:10px;colo
 <div class="page" id="appPage">
   <div class="header">
     <div>
-      <div class="eyebrow"><span class="dot"></span>Автокалькулятор <span class="build-tag">v0.26</span></div>
+      <div class="eyebrow"><span class="dot"></span>Автокалькулятор <span class="build-tag">v0.27</span></div>
       <h1>Автокалькулятор <span class="brand-by">by forangge</span></h1>
-      <p class="subtitle">Бишкек, Харгос, Китай, Китай через Бишкек и Корея в одном интерфейсе.</p>
+      <p class="subtitle">Бишкек, Харгос, Китай, Китай через Бишкек, Корея и Другие страны в одном интерфейсе.</p>
     </div>
     <div class="header-actions">
       <span class="user-chip" id="userChip"></span>
@@ -577,7 +577,7 @@ tbody tr:hover{background:#fafbfc}.name{font-weight:750}.sub{font-size:10px;colo
     </div>
     <div class="toolbar">
       <input class="grow" id="historySearch" placeholder="Поиск по машине, клиенту, телефону, VIN или комментарию">
-      <select id="historyDirection"><option value="">Все направления</option><option>Бишкек</option><option>Харгос</option><option>Китай</option><option>Китай через Бишкек</option><option>Корея</option></select>
+      <select id="historyDirection"><option value="">Все направления</option><option>Бишкек</option><option>Харгос</option><option>Китай</option><option>Китай через Бишкек</option><option>Корея</option><option>Другие страны</option></select>
       <select id="historyScope"><option value="">Все просчёты</option><option value="history">Предварительные</option><option value="summary">В Сводке</option></select>
       <select id="historySort" title="Сортировка истории">
         <option value="created-desc">Сначала новые</option>
@@ -614,7 +614,7 @@ tbody tr:hover{background:#fafbfc}.name{font-weight:750}.sub{font-size:10px;colo
   <section class="view" id="summaryView">
     <div class="toolbar">
       <input class="grow" id="summarySearch" placeholder="Поиск по машине, клиенту, телефону, VIN или комментарию">
-      <select id="summaryDirection"><option value="">Все направления</option><option>Бишкек</option><option>Харгос</option><option>Китай</option><option>Китай через Бишкек</option><option>Корея</option></select>
+      <select id="summaryDirection"><option value="">Все направления</option><option>Бишкек</option><option>Харгос</option><option>Китай</option><option>Китай через Бишкек</option><option>Корея</option><option>Другие страны</option></select>
       <div class="status-multi" id="summaryStatusMulti">
         <button type="button" class="status-multi-btn"><span class="status-multi-label">Все статусы</span><span class="status-multi-arrow">⌄</span></button>
         <div class="status-multi-menu">
@@ -658,7 +658,7 @@ tbody tr:hover{background:#fafbfc}.name{font-weight:750}.sub{font-size:10px;colo
       <div class="period-grid">
         <div><label>Дата от</label><input id="anFrom" type="date"></div>
         <div><label>Дата до</label><input id="anTo" type="date"></div>
-        <div><label>Направление</label><select id="anDirection"><option value="">Все направления</option><option>Бишкек</option><option>Харгос</option><option>Китай</option><option>Китай через Бишкек</option><option>Корея</option></select></div>
+        <div><label>Направление</label><select id="anDirection"><option value="">Все направления</option><option>Бишкек</option><option>Харгос</option><option>Китай</option><option>Китай через Бишкек</option><option>Корея</option><option>Другие страны</option></select></div>
         <div><label>Статусы</label><div class="status-multi" id="anStatusMulti">
         <button type="button" class="status-multi-btn"><span class="status-multi-label">Все статусы</span><span class="status-multi-arrow">⌄</span></button>
         <div class="status-multi-menu">
@@ -720,7 +720,7 @@ const SUPABASE_URL="https://lvhpnatpsfodqfkvsmnh.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_DCjGSeXT4qQ89OkDVZx_Pw_PZDCO3yV";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const LOGIN_DOMAIN="@forangge.local";
-const DIRECTIONS=["Бишкек","Харгос","Китай","Китай через Бишкек","Корея"];
+const DIRECTIONS=["Бишкек","Харгос","Китай","Китай через Бишкек","Корея","Другие страны"];
 const STATUS_CLASSES={"Выдан":"s-Выдан","В пути":"s-Впути","В брони":"s-Вброни","Поиск авто":"s-Поискавто","Приехала":"s-Приехала","Возврат":"s-Возврат","":"s-none"};
 const nf0=new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0});
 const nf2=new Intl.NumberFormat("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -766,7 +766,7 @@ const CONFIG={
       {id:"rfExpensesRub",label:"Расходы РФ: погрузка / разгрузка и т.п.",suffix:"₽"},{id:"brokerRub",label:"Брокер / ПТС / СБГТС",suffix:"₽"},{id:"marginRub",label:"Маржа",suffix:"₽"},{id:"kickbackRub",label:"Откат",suffix:"₽",hint:"Необязательно. Часть маржи, которую отдаём партнёру. Для старых расчётов поле остаётся пустым."},{id:"tetherMargin",label:"Tether",suffix:"USDT",hint:"Необязательно. Заполняйте только если часть маржи получили в Tether."},
     ]}
   ],
-  calc:i=>{const P=num(i.usdRate)*(1+num(i.transferFee)/100),C=num(i.priceUsd)*P,F=num(i.logisticsUsd)*P,G=num(i.priceUsd)+num(i.logisticsUsd),H=G*P,M=H+num(i.customsPurchaseRub)+num(i.rfExpensesRub)+num(i.customsArrivalRub)+num(i.brokerRub),gross=num(i.marginRub),kickback=num(i.kickbackRub),m=gross-kickback,N=M+gross,cleanTotal=M+m;return{client:M,total:N,cleanTotal,grossMarginRub:gross,kickbackRub:kickback,marginRub:m,marginUsd:P?m/P:null,marginTether:num(i.tetherMargin)>0?num(i.tetherMargin):null,breakdown:[["Курс с комиссией",P?nf2.format(P)+" ₽/$":"0 ₽/$"],["Авто в рублях",rub(C)],["Логистика в рублях",rub(F)],["Авто + доставка",usd(G)],["Авто + доставка в рублях",rub(H)],["Таможня при покупке",rub(i.customsPurchaseRub)],["Таможня при прибытии",rub(i.customsArrivalRub)],["Брокер / ПТС / СБГТС",rub(i.brokerRub)]]}}
+  calc:i=>{const P=num(i.usdRate)*(1+num(i.transferFee)/100),C=num(i.priceUsd)*P,F=num(i.logisticsUsd)*P,G=num(i.priceUsd)+num(i.logisticsUsd),H=G*P,M=H+num(i.customsPurchaseRub)+num(i.rfExpensesRub)+num(i.customsArrivalRub)+num(i.brokerRub),gross=num(i.marginRub),kickback=num(i.kickbackRub),m=gross-kickback,N=M+gross,cleanTotal=M+m;return{client:M,total:N,cleanTotal,grossMarginRub:gross,kickbackRub:kickback,marginRub:m,marginUsd:P?m/P:null,marginTether:num(i.tetherMargin)>0?num(i.tetherMargin):null,breakdown:[["Курс с комиссией",P?nf2.format(P)+" ₽/$":"0 ₽/$"],["Авто в рублях",`${rub(C)} / ${P>0?usd(C/P):"—"}`],["Логистика в рублях",`${rub(F)} / ${P>0?usd(F/P):"—"}`],["Авто + доставка",usd(G)],["Авто + доставка в рублях",rub(H)],["Таможня при покупке",rub(i.customsPurchaseRub)],["Таможня при прибытии",rub(i.customsArrivalRub)],["Брокер / ПТС / СБГТС",rub(i.brokerRub)]]}}
 },
 "Китай":{
   groups:[
@@ -867,14 +867,64 @@ const CONFIG={
       breakdown:[
         ["Автомобиль в долларах",usd(C)],
         ["Курс с комиссией",effectiveUsdRate?nf2.format(effectiveUsdRate)+" ₽/$":"0 ₽/$"],
-        ["Автомобиль в рублях",rub(D)],
-        ["Логистика",rub(i.logisticsRub)],
+        ["Автомобиль в рублях",`${rub(D)} / ${effectiveUsdRate>0?usd(D/effectiveUsdRate):"—"}`],
+        ["Логистика",`${rub(i.logisticsRub)} / ${effectiveUsdRate>0?usd(num(i.logisticsRub)/effectiveUsdRate):"—"}`],
         ["Брокер",rub(i.brokerRub)],
         ["Таможня и утиль",rub(i.customsUtilRub)],
         ["Доставка по РФ",rub(i.deliveryRfRub)],
         ["Расходы",rub(i.expensesRub)]
       ]
     }
+  }
+},
+"Другие страны":{
+  groups:[
+    {title:"Курсы и обмен",note:"Курс доллара с комиссией «Восток»",fields:[
+      {id:"usdRate",label:"Курс USD/RUB",suffix:"₽/$"},
+      {id:"transferFee",label:"Комиссия за перевод «Восток»",suffix:"%",def:1.5},
+    ]},
+    {title:"Автомобиль и логистика",note:"Суммы в долларах",fields:[
+      {id:"carUsd",label:"Стоимость автомобиля",suffix:"$"},
+      {id:"logisticsUsd",label:"Логистика и страхование",suffix:"$"},
+    ]},
+    {title:"Расходы, сборы и маржа",note:"Суммы в рублях",fields:[
+      {id:"prepRub",label:"Подготовка / брокер / эвакуаторы / доп. расходы",suffix:"₽"},
+      {id:"customsRub",label:"Таможня",suffix:"₽"},
+      {id:"companyRub",label:"Комиссия компании",suffix:"₽"},
+      {id:"kickbackRub",label:"Откат",suffix:"₽",hint:"Необязательно. Часть маржи, которую отдаём партнёру. Для старых расчётов поле остаётся пустым."},
+      {id:"tetherMargin",label:"Tether",suffix:"USDT",hint:"Необязательно. Заполняйте только если часть маржи получили в Tether."},
+    ]},
+  ],
+  calc:i=>{
+    const S=num(i.usdRate)*(1+num(i.transferFee)/100);
+    const B=num(i.carUsd)*S;
+    const E=num(i.logisticsUsd)*S;
+    const J=num(i.prepRub);
+    const customs=num(i.customsRub);
+    const base=B+E+J+customs;
+    const gross=num(i.companyRub);
+    const kickback=num(i.kickbackRub);
+    const cleanMargin=gross-kickback;
+    const total=base+gross;
+    return{
+      client:base,
+      total,
+      cleanTotal:base+cleanMargin,
+      grossMarginRub:gross,
+      kickbackRub:kickback,
+      marginRub:cleanMargin,
+      marginUsd:S?cleanMargin/S:null,
+      marginTether:num(i.tetherMargin)>0?num(i.tetherMargin):null,
+      breakdown:[
+        ["Курс с комиссией",S?nf2.format(S)+" ₽/$":"0 ₽/$"],
+        ["Автомобиль",`${rub(B)} / ${S>0?usd(B/S):"—"}`],
+        ["Логистика",`${rub(E)} / ${S>0?usd(E/S):"—"}`],
+        ["Автомобиль, логистика и доп. расходы",rub(B+E+J)],
+        ["Таможня",rub(customs)],
+        ["Без таможни",S?usd((base-customs)/S):"—"],
+        ["С маржой без таможни",S?usd((total-customs)/S):"—"],
+      ],
+    };
   }
 }
 };
